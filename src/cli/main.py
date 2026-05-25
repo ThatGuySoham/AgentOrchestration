@@ -7,7 +7,7 @@ from src.common.config import Config
 from src.common.logging import configure_logging
 
 
-def cli():
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Agent Orchestrator CLI")
     parser.add_argument("--config", "-c", help="Path to config file")
     parser.add_argument("--verbose", "-v", action="store_true", help="Enable verbose output")
@@ -27,21 +27,27 @@ def cli():
     logs_parser.add_argument("agent_id", help="Agent ID")
     logs_parser.add_argument("--tail", "-t", type=int, default=50, help="Number of lines")
 
-    args = parser.parse_args()
+    return parser
 
-    if args.verbose:
+
+def cli(args=None):
+    parser = build_parser()
+    
+    parsed_args = parser.parse_args(args)
+
+    if parsed_args.verbose:
         configure_logging("DEBUG")
     else:
         configure_logging("INFO")
 
-    if args.command == "init":
-        print(f"Initializing project: {args.name}")
-    elif args.command == "deploy":
-        print(f"Deploying agent from manifest: {args.manifest}")
-    elif args.command == "status":
+    if parsed_args.command == "init":
+        print(f"Initializing project: {parsed_args.name}")
+    elif parsed_args.command == "deploy":
+        print(f"Deploying agent from manifest: {parsed_args.manifest}")
+    elif parsed_args.command == "status":
         print("Checking agent status...")
-    elif args.command == "logs":
-        print(f"Fetching logs for agent: {args.agent_id}")
+    elif parsed_args.command == "logs":
+        print(f"Fetching logs for agent: {parsed_args.agent_id}")
     else:
         parser.print_help()
         sys.exit(1)
